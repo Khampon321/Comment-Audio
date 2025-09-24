@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nana Comment - โปรแกรมอ่านคอมเมนต์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f3f4f6;
+            transition: background-color 0.3s ease;
+            overflow-x: hidden;
+        }
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+            width: 100%;
+        }
+        .main-card {
+            background-color: rgba(255, 255, 255, 0.7);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(209, 213, 219, 0.3);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+        @media (min-width: 768px) {
+            .main-card {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.7);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(209, 213, 219, 0.3);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+        }
+        .title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1f2937;
+            text-align: center;
+        }
+        .input-box {
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            outline: none;
+            transition: all 0.2s ease-in-out;
+            font-size: 1rem;
+            color: #374151;
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+        .input-box:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        .select-box {
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            outline: none;
+            transition: all 0.2s ease-in-out;
+            font-size: 1rem;
+            color: #374151;
+            background-image: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+        .button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            color: white;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            flex: 1 1 auto;
+            min-width: 120px;
+        }
+        .start-btn {
+            background-color: #3b82f6;
+        }
+        .start-btn:hover:enabled {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+        .start-btn:disabled {
+            background-color: #93c5fd;
+            cursor: not-allowed;
+        }
+        .stop-btn {
+            background-color: #ef4444;
+        }
+        .stop-btn:hover:enabled {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+        }
+        .stop-btn:disabled {
+            background-color: #fca5a5;
+            cursor: not-allowed;
+        }
+        .test-btn {
+            background-color: #10b981;
+        }
+        .test-btn:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+        .add-btn {
+            background-color: #3b82f6;
+        }
+        .add-btn:hover {
+            background-color: #2563eb;
+        }
+        .remove-btn {
+            background-color: #dc2626;
+        }
+        .remove-btn:hover {
+            background-color: #b91c1c;
+        }
+        .message-box {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            font-weight: 600;
+            transition: opacity 0.3s ease;
+        }
+        .success-msg {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .error-msg {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .forbidden-word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background-color: rgba(243, 244, 246, 0.8);
+            border-radius: 0.5rem;
+        }
+        .forbidden-word-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            background-color: rgba(249, 250, 251, 0.8);
+            border: 1px solid #e5e7eb;
+        }
+        .comment-log-container {
+            width: 100%;
+            background-color: rgba(249, 250, 251, 0.8);
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            height: 80vh; 
+            max-height: 800px;
+        }
+        .comment-log-item {
+            background-color: #ffffff;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid #9ca3af; 
+        }
+        .comment-log-item.reading {
+            background-color: #dbeafe; 
+            border-left-color: #3b82f6; 
+        }
+        .follower-log-item {
+            background-color: #dcfce7;
+            border-left-color: #10b981;
+        }
+        .fade-out { animation: fadeOut 1s forwards; }
+        .fade-in { animation: fadeIn 0.5s forwards; }
+        .slide-in-left { animation: slideInLeft 0.5s forwards; }
+        
+        @keyframes fadeOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes shrinkWidth { from { width: 100%; } to { width: 0%; } }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 1rem;
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 50;
+            gap: 1rem;
+        }
+        .nav-menu {
+            position: fixed; top: 0; right: 0; height: 100%; width: 250px;
+            background-color: rgba(255, 255, 255, 0.7);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(209, 213, 219, 0.3);
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%); transition: transform 0.3s ease-in-out, background-color 0.3s ease;
+            z-index: 100; display: flex; flex-direction: column;
+            padding: 2rem; gap: 1rem;
+        }
+        .nav-menu.active { transform: translateX(0); }
+        .nav-item {
+            padding: 1rem; border-radius: 0.75rem; background-color: rgba(243, 244, 246, 0.8);
+            color: #374151; font-weight: 600; cursor: pointer;
+            transition: background-color 0.2s ease-in-out; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .nav-item:hover { background-color: #e5e7eb; }
+        .hamburger-btn {
+            background-color: #3b82f6; color: white; padding: 0.75rem;
+            border-radius: 50%; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer; transition: all 0.2s ease-in-out;
+        }
+        .hamburger-btn:hover { background-color: #2563eb; transform: scale(1.05); }
+        .close-nav-btn { align-self: flex-end; font-size: 2rem; font-weight: 300; cursor: pointer; color: #9ca3af; }
+        .page-content { display: none; width: 100%; }
+        .page-content.active { display: block; }
+        #overlay-display-page { background-color: transparent; }
+        #overlay-preview-container {
+            border: 2px dashed #9ca3af; background-color: #e5e7eb; min-height: 250px;
+            display: flex; padding: 1rem; border-radius: 1rem; overflow: hidden; position: relative;
+        }
+        .overlay-display-item {
+            font-family: 'Kanit', sans-serif;
+            border-radius: 0.75rem;
+            max-width: 100%;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+            margin-bottom: 0.75rem;
+            width: fit-content;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .overlay-avatar, .user-profile-pic {
+            width: 40px;
+            height: 40px;
+            border: 2px solid white;
+            object-fit: cover;
+        }
+        .overlay-avatar.circle, .user-profile-pic.circle { border-radius: 50%; }
+        .overlay-avatar.rounded, .user-profile-pic.rounded { border-radius: 0.5rem; }
+        .overlay-text-content {
+            display: flex;
+            flex-direction: column;
+        }
+        .overlay-timestamp {
+            font-size: 0.75em;
+            opacity: 0.8;
+        }
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .toggle-label {
+            display: flex; align-items: center; justify-content: flex-start; cursor: pointer;
+            padding: 0.5rem 0;
+            gap: 0.75rem;
+        }
+        .toggle-checkbox { display: none; }
+        .custom-checkbox {
+            position: relative;
+            width: 24px;
+            height: 24px;
+            background-color: #ffffff;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .custom-checkbox::after {
+            content: '';
+            position: absolute;
+            display: none;
+            left: 8px;
+            top: 4px;
+            width: 6px;
+            height: 12px;
+            border: solid white;
+            border-width: 0 3px 3px 0;
+            transform: rotate(45deg);
+        }
+        .toggle-checkbox:checked + .custom-checkbox { background-color: #3b82f6; border-color: #3b82f6; }
+        .toggle-checkbox:checked + .custom-checkbox::after { display: block; }
+        .control-disabled { opacity: 0.5; pointer-events: none; }
+        .platform-logo { position: absolute; top: 8px; right: 8px; width: 24px; height: auto; opacity: 0.7; }
+
+         #overlay-comment-area {
+            position: fixed; width: 30%; max-width: 500px;
+            z-index: 9999; pointer-events: none; display: flex;
+            flex-direction: column; gap: 0.5rem;
+        }
+        .timer-bar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .timer-bar-progress {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body id="app-body">
+    <div id="main-container">
+        <div class="main-container active">
+            <div class="header">
+                <div id="user-profile-display" class="flex items-center gap-2 bg-white/50 backdrop-blur-sm p-2 rounded-full hidden">
+                    <img id="user-profile-pic-display" src="" class="user-profile-pic circle">
+                    <span id="user-profile-name-display" class="font-bold text-gray-700"></span>
+                </div>
+                <button id="hamburger-btn" class="hamburger-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+            </div>
+            <div id="nav-menu" class="nav-menu">
+                <button id="close-nav-btn" class="close-nav-btn">&times;</button>
+                <h2 class="font-bold text-xl mb-4">เมนู</h2>
+                <div id="main-nav-btn" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-10v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                    โปรแกรมอ่านคอมเมนต์
+                </div>
+                <div id="settings-nav-btn" class="nav-item">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    ตั้งค่า API
+                </div>
+                 <div id="theme-nav-btn" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    ตั้งค่าธีมและโปรไฟล์
+                </div>
+                <div id="overlay-nav-btn" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4v-4H6a2 2 0 01-2-2V6z" /></svg>
+                    แก้ไข Live Stream Overlay
+                </div>
+                 <div id="overlay-display-nav-btn" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                    เปิดหน้าต่างแสดงผล
+                </div>
+            </div>
+
+            <div id="app-page" class="page-content active">
+                <div class="main-card">
+                    <div class="flex-1 flex flex-col gap-4">
+                        <div class="flex justify-center -mt-4 mb-2">
+                            <img src="https://cdn.discordapp.com/attachments/1359027704313155604/1419641515923214347/17_20250922175633.png?ex=68d479f1&is=68d32871&hm=c2669f41568b58da9b2e748ec3855098c030b9f8edc24b61bea3f8f6d352aa71&" alt="Nana Comment Logo" class="w-56">
+                        </div>
+                        <h2 class="text-xl font-semibold text-gray-700 text-center -mt-8">โปรแกรมอ่านคอมเมนต์ YouTube Live</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex flex-col items-center gap-2"><label class="font-bold text-gray-700" for="volume-input">ระดับเสียง (0 - 100%)</label><input class="input-box text-center" type="number" id="volume-input" value="100" min="0" max="100" step="10" placeholder="100"></div>
+                            <div class="flex flex-col items-center gap-2"><label class="font-bold text-gray-700" for="speed-input">ความเร็ว (0.5x - 2.0x)</label><input class="input-box text-center" type="number" id="speed-input" value="1.0" min="0.5" max="2.0" step="0.1" placeholder="1.0"></div>
+                        </div>
+
+                        <div class="space-y-2"><label class="font-bold text-gray-700" for="voice-select">เลือกเสียงพูด</label><select class="select-box" id="voice-select"><option value="Microsoft Premwadee Online (Natural) - Thai (Thailand)">Premwadee</option><option value="Microsoft Niwat Online (Natural) - Thai (Thailand)">Niwat</option></select></div>
+                        
+                        <div class="space-y-2">
+                             <label for="read-username-checkbox" class="toggle-label">
+                                <input type="checkbox" id="read-username-checkbox" class="toggle-checkbox" checked /><div class="custom-checkbox"></div>
+                                <span class="font-bold text-gray-700">อ่านชื่อผู้คอมเมนต์</span>
+                            </label>
+                        </div>
+
+                        <div class="space-y-2">
+                             <label for="followers-only-checkbox" class="toggle-label">
+                                <input type="checkbox" id="followers-only-checkbox" class="toggle-checkbox" /><div class="custom-checkbox"></div>
+                                <span class="font-bold text-gray-700">อ่านเฉพาะคอมเมนต์จากผู้ติดตาม</span>
+                            </label>
+                            <p class="text-xs text-gray-500 text-center px-1">ระบบจะอ่านคอมเมนต์จาก "สมาชิกช่อง (Sponsor)" เท่านั้น</p>
+                        </div>
+                        
+                        <div class="space-y-2"><label class="font-bold text-gray-700" for="test-text-input">ทดสอบข้อความ</label><div class="flex items-center gap-2"><input class="input-box" type="text" id="test-text-input" placeholder="พิมพ์ข้อความที่ต้องการทดสอบ"><button id="test-custom-text-btn" class="button test-btn px-4 py-2">อ่าน</button></div></div>
+
+                        <div class="button-group">
+                            <button id="start-btn" class="button start-btn"><span id="start-text">เริ่มอ่าน</span><div id="start-spinner" class="spinner hidden"></div></button>
+                            <button id="stop-btn" class="button stop-btn" disabled>หยุด</button>
+                            <button id="test-btn" class="button test-btn">ทดสอบเสียงระบบ</button>
+                            <button id="test-follower-btn" class="button test-btn">ทดสอบผู้ติดตาม</button>
+                        </div>
+                        
+                        <div id="message-box" class="message-box hidden"></div>
+                        <hr class="border-t-2 border-gray-200 my-4">
+                        <h2 class="title">สถานะการเชื่อมต่อ</h2>
+                        <div id="connection-status-box" class="message-box success-msg">สถานะ: ยังไม่ได้เชื่อมต่อ</div>
+                        <hr class="border-t-2 border-gray-200 my-4">
+                        <h2 class="title">คำที่ไม่ให้อ่าน</h2>
+                        <div class="space-y-2"><div class="flex items-center gap-2"><input class="input-box" type="text" id="forbidden-word-input" placeholder="เพิ่มคำที่ไม่ต้องการให้อ่าน"><button id="add-forbidden-word-btn" class="button add-btn px-4 py-2">เพิ่ม</button></div><div id="forbidden-word-list" class="forbidden-word-list"></div></div>
+                    </div>
+
+                    <div class="flex-1 w-full mt-8 md:mt-0">
+                        <h2 class="title mb-4">คิวการอ่าน (อ่านจากล่างขึ้นบน)</h2>
+                        <div class="flex justify-between mb-2"><p class="text-gray-600 font-bold">คอมเมนต์: <span id="comment-count">0</span></p><p class="text-gray-600 font-bold">ผู้ติดตาม: <span id="follower-count">0</span></p></div>
+                        <div id="comment-log-container" class="comment-log-container"><p class="text-gray-400 text-center m-auto">รอข้อความใหม่...</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-page" class="page-content">
+                <div class="card max-w-lg mx-auto">
+                    <button id="back-to-app-btn-from-settings" class="nav-item justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z" /></svg>กลับสู่หน้าหลัก</button>
+                    <h2 class="title mb-4">ตั้งค่า API</h2>
+                    <div class="space-y-4 text-left">
+                         <div class="space-y-2"><label class="font-bold text-gray-700" for="api-key">รหัส YouTube Data API Key</label><input class="input-box" type="text" id="api-key" placeholder="ใส่รหัส YouTube Data API Key ของคุณที่นี่"></div>
+                         <div class="space-y-2"><label class="font-bold text-gray-700" for="video-id">รหัสวิดีโอ (Video ID) หรือ URL</label><input class="input-box" type="text" id="video-id" placeholder="ตัวอย่าง: 5B5R6rM7F_E หรือ https://www.youtube.com/watch?v=5B5R6rM7F_E"></div>
+                    </div>
+                    <button id="save-settings-btn" class="button add-btn w-full mt-4">บันทึกการตั้งค่า</button>
+                </div>
+            </div>
+            
+            <div id="theme-page" class="page-content">
+                 <div class="card max-w-lg mx-auto">
+                     <button id="back-to-app-btn-from-theme" class="nav-item justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z" /></svg>กลับสู่หน้าหลัก</button>
+                    <h2 class="title mb-4">ตั้งค่าธีมและโปรไฟล์ของคุณ</h2>
+                    <div class="space-y-4">
+                        <div class="space-y-2"><label class="font-bold text-gray-700" for="my-username">ชื่อบัญชีของคุณ</label><input class="input-box" type="text" id="my-username" placeholder="ใส่ชื่อที่ต้องการให้แสดง"></div>
+                        <div class="space-y-2"><label class="font-bold text-gray-700" for="my-profile-image">เลือกรูปโปรไฟล์ของคุณ</label><input class="input-box" type="file" id="my-profile-image" accept="image/*"></div>
+                        <div class="space-y-2"><label class="font-bold text-gray-700" for="app-theme-color">เลือกสีพื้นหลังของหน้าเว็บ</label><input type="color" id="app-theme-color" value="#f3f4f6" class="w-full h-10 rounded-md"></div>
+                    </div>
+                    <button id="save-theme-btn" class="button add-btn w-full mt-4">บันทึกธีมและโปรไฟล์</button>
+                 </div>
+            </div>
+
+            <div id="overlay-page" class="page-content">
+                <div class="card">
+                    <button id="back-from-overlay-btn" class="nav-item justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z" /></svg>กลับสู่หน้าหลัก</button>
+                    <h2 class="title mb-4">หน้าต่างแก้ไข Live Stream Overlay</h2>
+                    <p class="text-center text-gray-600 mb-4">ใช้การตั้งค่าด้านล่างเพื่อปรับแต่งหน้าต่างแสดงข้อความในโปรแกรม OBS ของคุณ</p>
+
+                    <div class="control-grid">
+                        <!-- Text & Font Category -->
+                        <h3 class="col-span-full text-lg font-semibold text-gray-800 border-b pb-2 mb-2">ข้อความและตัวอักษร</h3>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700">ขนาดตัวอักษร:</label><input type="range" id="overlay-font-size" min="12" max="48" value="24" class="w-full"><span id="font-size-value" class="text-center text-sm text-gray-500">24px</span></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700">สีข้อความ:</label><input type="color" id="overlay-text-color" value="#FFFFFF" class="w-full h-10 rounded-md"></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700">สีชื่อผู้ใช้:</label><input type="color" id="overlay-username-color" value="#3b82f6" class="w-full h-10 rounded-md"></div>
+
+                        <!-- Comment Box Category -->
+                        <h3 class="col-span-full text-lg font-semibold text-gray-800 border-b pb-2 mb-2 mt-4">กล่องคอมเมนต์</h3>
+                        <div class="flex flex-col gap-2">
+                             <label for="overlay-show-background" class="toggle-label">
+                                <input type="checkbox" id="overlay-show-background" class="toggle-checkbox" checked /><div class="custom-checkbox"></div>
+                                <span class="font-bold text-gray-700">แสดงพื้นหลัง</span>
+                             </label>
+                        </div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700">สีพื้นหลัง:</label><input type="color" id="overlay-bg-color" value="#1f2937" class="w-full h-10 rounded-md"></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700">ขนาดพื้นหลัง (Padding):</label><input type="range" id="overlay-padding" min="4" max="32" value="12" class="w-full"><span id="padding-value" class="text-center text-sm text-gray-500">12px</span></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700">ความโปร่งใสพื้นหลัง:</label><input type="range" id="overlay-bg-opacity" min="0" max="1" step="0.05" value="0.75" class="w-full"><span id="bg-opacity-value" class="text-center text-sm text-gray-500">75%</span></div>
+                        
+                        <!-- Profile Display Category -->
+                        <h3 class="col-span-full text-lg font-semibold text-gray-800 border-b pb-2 mb-2 mt-4">การแสดงผลโปรไฟล์และข้อมูล</h3>
+                         <div class="flex flex-col gap-2">
+                            <label for="overlay-show-avatar" class="toggle-label">
+                                <input type="checkbox" id="overlay-show-avatar" class="toggle-checkbox" checked /><div class="custom-checkbox"></div>
+                                <span class="font-bold text-gray-700">แสดงรูปโปรไฟล์</span>
+                            </label>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="overlay-show-timestamp" class="toggle-label">
+                                <input type="checkbox" id="overlay-show-timestamp" class="toggle-checkbox" /><div class="custom-checkbox"></div>
+                                <span class="font-bold text-gray-700">แสดงเวลา</span>
+                            </label>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                             <label for="overlay-show-platform-logo" class="toggle-label">
+                                <input type="checkbox" id="overlay-show-platform-logo" class="toggle-checkbox" checked /><div class="custom-checkbox"></div>
+                                <span class="font-bold text-gray-700">แสดงโลโก้ Platform</span>
+                             </label>
+                        </div>
+
+                        <!-- Layout & Animation Category -->
+                        <h3 class="col-span-full text-lg font-semibold text-gray-800 border-b pb-2 mb-2 mt-4">การจัดเรียงและอนิเมชั่น</h3>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700" for="overlay-max-comments">จำนวนคอมเมนต์สูงสุด:</label><input type="number" id="overlay-max-comments" value="5" min="1" max="20" class="input-box text-center"></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700" for="overlay-comment-duration">เวลาแสดงคอมเมนต์ (วินาที)</label><input type="number" id="overlay-comment-duration" value="7" min="1" max="60" class="input-box text-center"></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700" for="overlay-comment-order">ลำดับการแสดงผล:</label><select id="overlay-comment-order" class="select-box"><option value="newest-top">ใหม่สุดอยู่บน</option><option value="oldest-top">เก่าสุดอยู่บน</option></select></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700" for="overlay-position">ตำแหน่งบนหน้าจอ:</label><select id="overlay-position" class="select-box"><option value="bottom-left">มุมซ้ายล่าง</option><option value="bottom-right">มุมขวาล่าง</option><option value="top-left">มุมซ้ายบน</option><option value="top-right">มุมขวาบน</option></select></div>
+                        <div class="flex flex-col gap-2"><label class="font-bold text-gray-700" for="overlay-animation">อนิเมชั่น:</label><select id="overlay-animation" class="select-box"><option value="slide-in-left">เลื่อนเข้าจากซ้าย</option><option value="fade-in">ค่อยๆ ปรากฏ</option></select></div>
+                    </div>
+                    
+                    <h3 class="title mt-8 mb-4">ตัวอย่างการแสดงผล</h3>
+                    <div id="overlay-preview-container" class="flex-col"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="overlay-display-page" class="page-content">
+        <div id="overlay-comment-area"></div>
+    </div>
+
+    <script type="module">
+        // --- UI Elements ---
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const testBtn = document.getElementById('test-btn');
+        const testFollowerBtn = document.getElementById('test-follower-btn');
+        const videoIdInput = document.getElementById('video-id');
+        const apiKeyInput = document.getElementById('api-key');
+        const messageBox = document.getElementById('message-box');
+        const startText = document.getElementById('start-text');
+        const startSpinner = document.getElementById('start-spinner');
+        const commentLogContainer = document.getElementById('comment-log-container');
+        const voiceSelect = document.getElementById('voice-select');
+        const volumeInput = document.getElementById('volume-input');
+        const speedInput = document.getElementById('speed-input');
+        const readUsernameCheckbox = document.getElementById('read-username-checkbox');
+        const followersOnlyCheckbox = document.getElementById('followers-only-checkbox');
+        const forbiddenWordInput = document.getElementById('forbidden-word-input');
+        const addForbiddenWordBtn = document.getElementById('add-forbidden-word-btn');
+        const forbiddenWordList = document.getElementById('forbidden-word-list');
+        const testTextInput = document.getElementById('test-text-input');
+        const testCustomTextBtn = document.getElementById('test-custom-text-btn');
+        const connectionStatusBox = document.getElementById('connection-status-box');
+        const commentCountDisplay = document.getElementById('comment-count');
+        const followerCountDisplay = document.getElementById('follower-count');
+        const appBody = document.getElementById('app-body');
+        
+        // --- Navigation & Page Elements ---
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const navMenu = document.getElementById('nav-menu');
+        const closeNavBtn = document.getElementById('close-nav-btn');
+        const mainNavBtn = document.getElementById('main-nav-btn');
+        const settingsNavBtn = document.getElementById('settings-nav-btn');
+        const themeNavBtn = document.getElementById('theme-nav-btn');
+        const overlayNavBtn = document.getElementById('overlay-nav-btn');
+        const overlayDisplayNavBtn = document.getElementById('overlay-display-nav-btn');
+        const appPage = document.getElementById('app-page');
+        const settingsPage = document.getElementById('settings-page');
+        const themePage = document.getElementById('theme-page');
+        const overlayPage = document.getElementById('overlay-page');
+        const overlayDisplayPage = document.getElementById('overlay-display-page');
+        const backToAppBtnFromSettings = document.getElementById('back-to-app-btn-from-settings');
+        const backToAppBtnFromTheme = document.getElementById('back-to-app-btn-from-theme');
+        const backFromOverlayBtn = document.getElementById('back-from-overlay-btn');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+
+        // --- My Profile & Theme Settings Elements ---
+        const saveThemeBtn = document.getElementById('save-theme-btn');
+        const myUsernameInput = document.getElementById('my-username');
+        const myProfileImageInput = document.getElementById('my-profile-image');
+        const appThemeColorInput = document.getElementById('app-theme-color');
+        const userProfileDisplay = document.getElementById('user-profile-display');
+        const userProfilePicDisplay = document.getElementById('user-profile-pic-display');
+        const userProfileNameDisplay = document.getElementById('user-profile-name-display');
+
+        // --- Overlay Editor Elements ---
+        const overlayFontSize = document.getElementById('overlay-font-size'), fontSizeValue = document.getElementById('font-size-value');
+        const overlayTextColor = document.getElementById('overlay-text-color');
+        const overlayUsernameColor = document.getElementById('overlay-username-color');
+        const overlayBgColor = document.getElementById('overlay-bg-color');
+        const overlayPadding = document.getElementById('overlay-padding'), paddingValue = document.getElementById('padding-value');
+        const overlayBgOpacity = document.getElementById('overlay-bg-opacity'), bgOpacityValue = document.getElementById('bg-opacity-value');
+        const overlayMaxComments = document.getElementById('overlay-max-comments');
+        const overlayCommentOrder = document.getElementById('overlay-comment-order');
+        const overlayPosition = document.getElementById('overlay-position');
+        const overlayAnimation = document.getElementById('overlay-animation');
+        const overlayShowAvatar = document.getElementById('overlay-show-avatar');
+        const overlayShowTimestamp = document.getElementById('overlay-show-timestamp');
+        const overlayShowBackground = document.getElementById('overlay-show-background');
+        const overlayShowPlatformLogo = document.getElementById('overlay-show-platform-logo');
+        const overlayCommentDuration = document.getElementById('overlay-comment-duration');
+        const overlayPreviewContainer = document.getElementById('overlay-preview-container');
+
+        // --- Overlay Display Elements ---
+        const overlayCommentArea = document.getElementById('overlay-comment-area');
+
+        // --- Global variables ---
+        let isRunning = false, audioQueue = [], isSpeaking = false;
+        let liveChatId = null, nextPageToken = null, commentIntervalId = null;
+        let processedCommentIds = new Set();
+        let youtubeApiKey = '', commentCount = 0, followerCount = 0;
+        let subscriberIntervalId = null, channelId = null, isFirstCheck = true;
+        let selectedVoice = null, forbiddenWords = new Set();
+        let settings = {};
+        const overlayChannel = new BroadcastChannel('youtube-tts-overlay-v8');
+        let isOverlayListenerAttached = false;
+
+        // --- Core Functions ---
+        const showPage = (pageName) => {
+            document.querySelectorAll('.page-content').forEach(p => { if (p.id !== 'overlay-display-page') p.classList.remove('active'); });
+            const pageToShow = document.getElementById(`${pageName}-page`);
+            if(pageToShow && pageToShow.id !== 'overlay-display-page') pageToShow.classList.add('active');
+            navMenu.classList.remove('active');
+        };
+
+        const showMessage = (text, isError = false) => {
+            messageBox.textContent = text;
+            messageBox.className = `message-box ${isError ? 'error-msg' : 'success-msg'}`;
+            messageBox.classList.remove('hidden');
+            setTimeout(() => messageBox.classList.add('hidden'), 3000);
+        };
+
+        const updateConnectionStatus = (statusText, isError = false) => {
+            connectionStatusBox.textContent = `สถานะ: ${statusText}`;
+            connectionStatusBox.className = `message-box ${isError ? 'error-msg' : 'success-msg'}`;
+        };
+
+        const showLoading = () => {
+            startText.textContent = '';
+            startSpinner.classList.remove('hidden');
+            startBtn.disabled = true;
+            testBtn.disabled = true; testFollowerBtn.disabled = true;
+            updateConnectionStatus("กำลังเชื่อมต่อ...");
+        };
+
+        const hideLoading = () => {
+            startText.textContent = 'เริ่มอ่าน';
+            startSpinner.classList.add('hidden');
+            startBtn.disabled = false;
+            testBtn.disabled = false; testFollowerBtn.disabled = false;
+        };
+
+        const fileToBase64 = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+        
+        const saveAllSettings = async () => {
+            try {
+                 const file = myProfileImageInput.files[0];
+                 let myProfilePic = settings.myProfilePic;
+                 if (file) {
+                     myProfilePic = await fileToBase64(file);
+                 }
+
+                settings = {
+                    apiKey: apiKeyInput.value.trim(), videoId: videoIdInput.value.trim(),
+                    volume: volumeInput.value, speed: speedInput.value, voice: voiceSelect.value,
+                    readUsername: readUsernameCheckbox.checked,
+                    followersOnly: followersOnlyCheckbox.checked,
+                    forbiddenWords: Array.from(forbiddenWords),
+                    myUsername: myUsernameInput.value.trim(),
+                    myProfilePic: myProfilePic,
+                    appThemeColor: appThemeColorInput.value,
+                    overlay: {
+                        fontSize: overlayFontSize.value, textColor: overlayTextColor.value,
+                        usernameColor: overlayUsernameColor.value,
+                        bgColor: overlayBgColor.value, padding: overlayPadding.value,
+                        bgOpacity: overlayBgOpacity.value,
+                        maxComments: overlayMaxComments.value, commentOrder: overlayCommentOrder.value,
+                        position: overlayPosition.value, animation: overlayAnimation.value,
+                        avatarShape: 'circle', showAvatar: overlayShowAvatar.checked,
+                        showTimestamp: overlayShowTimestamp.checked,
+                        showBackground: overlayShowBackground.checked,
+                        showPlatformLogo: overlayShowPlatformLogo.checked,
+                        commentDuration: overlayCommentDuration.value,
+                    }
+                };
+                localStorage.setItem('youtubeTtsSettings-v8', JSON.stringify(settings));
+                applyThemeAndProfile();
+                updateOverlayPreview();
+            } catch (error) { console.error("Error saving settings:", error); }
+        };
+
+        const loadAllSettings = () => {
+            try {
+                const savedSettings = JSON.parse(localStorage.getItem('youtubeTtsSettings-v8'));
+                if (savedSettings) {
+                    settings = savedSettings;
+                    apiKeyInput.value = settings.apiKey || ''; videoIdInput.value = settings.videoId || '';
+                    volumeInput.value = settings.volume || '100'; speedInput.value = settings.speed || '1.0';
+                    voiceSelect.value = settings.voice || 'Microsoft Premwadee Online (Natural) - Thai (Thailand)';
+                    readUsernameCheckbox.checked = settings.readUsername !== false;
+                    followersOnlyCheckbox.checked = settings.followersOnly || false;
+                    forbiddenWords = new Set(settings.forbiddenWords || []);
+
+                    myUsernameInput.value = settings.myUsername || '';
+                    appThemeColorInput.value = settings.appThemeColor || '#f3f4f6';
+                    
+                    if (settings.overlay) {
+                        const o = settings.overlay;
+                        overlayFontSize.value = o.fontSize || '24'; overlayTextColor.value = o.textColor || '#FFFFFF';
+                        overlayUsernameColor.value = o.usernameColor || '#3b82f6';
+                        overlayBgColor.value = o.bgColor || '#1f2937';
+                        overlayPadding.value = o.padding || '12';
+                        overlayBgOpacity.value = o.bgOpacity || '0.75';
+                        overlayMaxComments.value = o.maxComments || '5'; overlayCommentOrder.value = o.commentOrder || 'newest-top';
+                        overlayPosition.value = o.position || 'bottom-left'; overlayAnimation.value = o.animation || 'slide-in-left';
+                        overlayShowAvatar.checked = o.showAvatar !== false;
+                        overlayShowTimestamp.checked = o.showTimestamp || false;
+                        overlayShowBackground.checked = o.showBackground !== false;
+                        overlayShowPlatformLogo.checked = o.showPlatformLogo !== false;
+                        overlayCommentDuration.value = o.commentDuration || '7';
+                    }
+                    renderForbiddenWords();
+                    applyThemeAndProfile();
+                    updateOverlayPreview();
+                    toggleBgControls(); 
+                }
+            } catch (error) { console.error("Error loading settings:", error); }
+        };
+
+        const applyThemeAndProfile = () => {
+            if (settings.appThemeColor) {
+                appBody.style.backgroundColor = settings.appThemeColor;
+            }
+            if(settings.myUsername && settings.myProfilePic) {
+                userProfileNameDisplay.textContent = settings.myUsername;
+                userProfilePicDisplay.src = settings.myProfilePic;
+                userProfileDisplay.classList.remove('hidden');
+            } else {
+                userProfileDisplay.classList.add('hidden');
+            }
+        };
+
+        const toggleBgControls = () => {
+            const showBg = overlayShowBackground.checked;
+            const bgControls = [overlayBgColor, overlayBgOpacity, overlayPadding];
+            bgControls.forEach(el => {
+                const container = el.parentElement;
+                if (showBg) {
+                    el.disabled = false;
+                    container.classList.remove('control-disabled');
+                } else {
+                    el.disabled = true;
+                    container.classList.add('control-disabled');
+                }
+            });
+        };
+        
+        const updateOverlayPreview = () => {
+            fontSizeValue.textContent = `${overlayFontSize.value}px`;
+            paddingValue.textContent = `${overlayPadding.value}px`;
+            bgOpacityValue.textContent = `${Math.round(overlayBgOpacity.value * 100)}%`;
+            const pos = overlayPosition.value, container = overlayPreviewContainer;
+            container.style.justifyContent = pos.includes('right') ? 'flex-end' : 'flex-start';
+            container.style.alignItems = pos.includes('bottom') ? 'flex-end' : 'flex-start';
+            container.innerHTML = '';
+            
+            const s = settings.overlay || {};
+            const bgColor = s.showBackground ? `rgba(${parseInt((s.bgColor || '#1f2937').slice(1, 3), 16)}, ${parseInt((s.bgColor || '#1f2937').slice(3, 5), 16)}, ${parseInt((s.bgColor || '#1f2937').slice(5, 7), 16)}, ${s.bgOpacity || 0.75})` : 'transparent';
+            const normalItem = createPreviewItem('ตัวอย่าง', 'นี่คือคอมเมนต์แสดงผล', 'https://placehold.co/40x40/6366f1/white?text=A', s, bgColor);
+            container.appendChild(normalItem);
+        };
+
+        const createPreviewItem = (author, text, imageUrl, settings, bgColor) => {
+            const item = document.createElement('div');
+            item.className = 'overlay-display-item';
+            item.style.fontSize = `${settings.fontSize || 24}px`;
+            item.style.padding = `${settings.padding || 12}px`;
+            item.style.color = settings.textColor || '#FFFFFF';
+            item.style.backgroundColor = bgColor;
+            if (bgColor === 'transparent') item.style.boxShadow = 'none';
+            
+            let contentHTML = '';
+
+            if (settings.showPlatformLogo) {
+                contentHTML += `<svg class="platform-logo" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M27.427 3.123A3.52 3.52 0 0 0 24.965.662C22.784 0 14 0 14 0S5.216 0 3.035.662A3.52 3.52 0 0 0 .573 3.123C0 5.353 0 10 0 10s0 4.647.573 6.877a3.52 3.52 0 0 0 2.462 2.461C5.216 20 14 20 14 20s8.784 0 10.965-.662a3.52 3.52 0 0 0 2.462-2.461C28 14.647 28 10 28 10s0-4.647-.573-6.877ZM11.2 14.286V5.714L18.48 10 11.2 14.286Z" fill="#FF0000"/></svg>`;
+            }
+
+            if (settings.showAvatar) {
+                contentHTML += `<img src="${imageUrl}" class="overlay-avatar ${settings.avatarShape || 'circle'}">`;
+            }
+            contentHTML += `<div class="overlay-text-content">`;
+            if (settings.showTimestamp) {
+                contentHTML += `<span class="overlay-timestamp">${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>`;
+            }
+            contentHTML += `<div><span style="font-weight: bold; color: ${settings.usernameColor || '#3b82f6'};">${author}:</span> ${text}</div></div>`;
+            item.innerHTML = contentHTML;
+            return item;
+        };
+
+        const renderForbiddenWords = () => {
+            forbiddenWordList.innerHTML = '';
+            forbiddenWords.forEach(word => {
+                const item = document.createElement('div');
+                item.className = 'forbidden-word-item';
+                item.innerHTML = `<span class="text-sm font-medium text-gray-800">${word}</span><button class="remove-btn text-sm px-2 py-1 rounded-full text-white">ลบ</button>`;
+                item.querySelector('.remove-btn').addEventListener('click', () => {
+                    forbiddenWords.delete(word);
+                    saveAllSettings(); renderForbiddenWords();
+                });
+                forbiddenWordList.appendChild(item);
+            });
+        };
+
+        const addForbiddenWord = () => {
+            const word = forbiddenWordInput.value.trim().toLowerCase();
+            if (word && !forbiddenWords.has(word)) {
+                forbiddenWords.add(word);
+                saveAllSettings(); renderForbiddenWords();
+                forbiddenWordInput.value = '';
+            }
+        };
+
+        const sanitizeText = (text) => {
+            let filteredText = text;
+            forbiddenWords.forEach(word => { filteredText = filteredText.replace(new RegExp(word, 'gi'), ''); });
+            return filteredText.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
+        };
+
+        const speakText = (text, author, profileImageUrl, publishedAt, commentId) => {
+            const sanitizedMessage = sanitizeText(text.replace(`${author} พูดว่า `, ''));
+            overlayChannel.postMessage({ type: 'new_comment', id: commentId, author, text: sanitizedMessage, profileImageUrl, publishedAt, settings });
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                if (selectedVoice) utterance.voice = selectedVoice;
+                utterance.volume = (parseFloat(volumeInput.value) / 100) || 1.0;
+                utterance.rate = parseFloat(speedInput.value) || 1.0;
+                utterance.lang = 'th-TH';
+
+                utterance.onend = () => {
+                    isSpeaking = false;
+                    const el = document.getElementById(commentId);
+                    if (el) {
+                        el.classList.add('fade-out');
+                        setTimeout(() => {
+                            el.remove();
+                            if (commentLogContainer.children.length === 0) commentLogContainer.innerHTML = '<p class="text-gray-400 text-center m-auto">รอข้อความใหม่...</p>';
+                        }, 1000);
+                    }
+                    processAudioQueue();
+                };
+                utterance.onerror = (e) => {
+                    console.error('SpeechSynthesisUtterance.onerror', e);
+                    isSpeaking = false;
+                    processAudioQueue();
+                };
+                
+                isSpeaking = true; window.speechSynthesis.speak(utterance);
+            }
+        };
+        
+        const processAudioQueue = () => {
+            if (!isSpeaking && audioQueue.length > 0) {
+                const item = audioQueue.shift();
+                const el = document.getElementById(item.id);
+                if (el) el.classList.add('reading');
+                speakText(item.text, item.author, item.profileImageUrl, item.publishedAt, item.id);
+            }
+        };
+
+        const fetchLiveChatId = async (videoId) => {
+            const url = `https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,snippet,statistics&id=${videoId}&key=${youtubeApiKey}`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error?.message || `API call failed`);
+                if (data.items.length > 0) {
+                    const item = data.items[0];
+                    channelId = item.snippet.channelId;
+                    followerCount = parseInt(item.statistics?.subscriberCount || '0');
+                    followerCountDisplay.textContent = followerCount.toLocaleString();
+                    return item.liveStreamingDetails?.activeLiveChatId;
+                }
+                return null;
+            } catch (error) { console.error("Error fetching live chat ID:", error); return null; }
+        };
+
+        const fetchComments = async () => {
+            if (!isRunning) return;
+            const url = `https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${liveChatId}&part=id,snippet,authorDetails&key=${youtubeApiKey}${nextPageToken ? `&pageToken=${nextPageToken}` : ''}`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error?.message || `API call failed`);
+
+                nextPageToken = data.nextPageToken;
+                const newComments = data.items?.filter(item => !processedCommentIds.has(item.id)) || [];
+                
+                if (newComments.length > 0) {
+                    if (commentLogContainer.querySelector('p')) commentLogContainer.innerHTML = '';
+                    newComments.forEach(item => { 
+                        if (followersOnlyCheckbox.checked && !item.authorDetails.isChatSponsor) return;
+
+                        processedCommentIds.add(item.id);
+                        const messageText = item.snippet.displayMessage;
+                        const authorName = item.authorDetails.displayName;
+                        const profileImageUrl = item.authorDetails.profileImageUrl;
+                        const publishedAt = new Date(item.snippet.publishedAt);
+                        const timeString = publishedAt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                        
+                        const logItem = document.createElement('div');
+                        logItem.id = item.id;
+                        logItem.className = 'comment-log-item';
+                        logItem.innerHTML = `<span class="text-sm font-semibold text-gray-400">${timeString}</span>&nbsp;&nbsp;<span class="font-bold">${authorName}:</span> ${sanitizeText(messageText)}`;
+                        commentLogContainer.prepend(logItem);
+
+                        let textToRead = readUsernameCheckbox.checked ? `${authorName} พูดว่า ${sanitizeText(messageText)}` : sanitizeText(messageText);
+                        audioQueue.push({ text: textToRead, id: item.id, author: authorName, profileImageUrl, publishedAt });
+                        commentCount++;
+                    });
+                    commentCountDisplay.textContent = commentCount;
+                    processAudioQueue();
+                }
+            } catch (error) {
+                console.error("Error fetching comments:", error); stopReading();
+                showMessage("เกิดข้อผิดพลาดในการดึงคอมเมนต์: " + error.message, true);
+                updateConnectionStatus("การเชื่อมต่อล้มเหลว", true);
+            }
+        };
+        
+        const checkSubscribers = async () => {
+            if (!isRunning || !channelId) return;
+            const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${channelId}&key=${youtubeApiKey}`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error?.message || `API call failed`);
+                if (data.items?.length > 0) {
+                    const currentSubscriberCount = parseInt(data.items[0].statistics.subscriberCount);
+                    if (isFirstCheck) { followerCount = currentSubscriberCount; isFirstCheck = false; } 
+                    else if (currentSubscriberCount > followerCount) {
+                        const newFollowerCount = currentSubscriberCount - followerCount;
+                        const message = `มีผู้ติดตามใหม่ ${newFollowerCount} คนแล้ว`;
+                        const tempId = `follower-${Date.now()}`;
+                        if (commentLogContainer.querySelector('p')) commentLogContainer.innerHTML = '';
+                        const logItem = document.createElement('div');
+                        logItem.id = tempId; logItem.className = 'comment-log-item follower-log-item';
+                        logItem.innerHTML = `<span class="font-bold">ติดตาม:</span> ${message}`;
+                        commentLogContainer.prepend(logItem);
+                        audioQueue.push({ text: message, id: tempId, author: 'ติดตาม', profileImageUrl: null, publishedAt: new Date() });
+                        processAudioQueue();
+                    }
+                    followerCount = currentSubscriberCount;
+                    followerCountDisplay.textContent = followerCount.toLocaleString();
+                }
+            } catch (error) { console.error("Error checking subscribers:", error); }
+        };
+
+        const extractVideoId = (url) => (url.match(/(?:[?&]v=|\/embed\/|\/1\/|\/v\/|https?:\/\/(?:www\.)?youtu\.be\/)([^&\n?#]+)/) || [null, url])[1];
+        const extractApiKey = (input) => (input.match(/AIza[0-9A-Za-z_-]{35}/) || [input])[0];
+
+        const startReading = async () => {
+            if (isRunning) return;
+            youtubeApiKey = extractApiKey(apiKeyInput.value.trim());
+            const videoId = extractVideoId(videoIdInput.value.trim());
+            if (!youtubeApiKey || !videoId) { showMessage("กรุณาใส่ API Key และ Video ID ให้ครบถ้วน", true); return; }
+            showLoading();
+            
+            try {
+                liveChatId = await fetchLiveChatId(videoId);
+                if (!liveChatId) throw new Error("ไม่พบไลฟ์สดที่ใช้งานอยู่ หรือ API Key ไม่ถูกต้อง");
+            } catch (error) {
+                showMessage(error.message, true); updateConnectionStatus("การเชื่อมต่อล้มเหลว", true);
+                hideLoading(); return;
+            }
+            
+            showMessage("เชื่อมต่อสำเร็จแล้ว"); updateConnectionStatus("เชื่อมต่อสำเร็จแล้ว");
+            stopBtn.disabled = false; hideLoading(); isRunning = true; processedCommentIds.clear();
+            commentLogContainer.innerHTML = '<p class="text-gray-400 text-center m-auto">รอข้อความใหม่...</p>';
+            commentIntervalId = setInterval(fetchComments, 5000);
+            subscriberIntervalId = setInterval(checkSubscribers, 60000);
+            fetchComments(); checkSubscribers();
+        };
+
+        const stopReading = () => {
+            if (!isRunning) return;
+            clearInterval(commentIntervalId); clearInterval(subscriberIntervalId);
+            isRunning = false; audioQueue = []; window.speechSynthesis.cancel();
+            hideLoading(); stopBtn.disabled = true;
+            showMessage("หยุดการอ่านคอมเมนต์แล้ว"); updateConnectionStatus("หยุดทำงาน");
+        };
+
+        const testVoice = (text, author) => {
+            const testText = text || "ตอนนี้ระบบกำลังทดสอบเสียงพูด นี่คือประโยคตัวอย่างภาษาไทย";
+            const authorText = author || 'SYSTEM';
+            const tempId = `test-${Date.now()}`;
+            if (commentLogContainer.querySelector('p')) commentLogContainer.innerHTML = '';
+            const logItem = document.createElement('div');
+            logItem.id = tempId; logItem.className = 'comment-log-item';
+            logItem.innerHTML = `<span class="font-bold">${authorText}:</span> ${testText}`;
+            commentLogContainer.prepend(logItem);
+            const textToRead = readUsernameCheckbox.checked ? `${authorText} พูดว่า ${testText}` : testText;
+            audioQueue.push({ text: textToRead, id: tempId, author: authorText, profileImageUrl: 'https://placehold.co/40x40/10b981/white?text=S', publishedAt: new Date() });
+            processAudioQueue();
+        };
+        
+        const testFollower = () => {
+            const followerText = "มีผู้ติดตามใหม่ 1 คนแล้ว";
+            const tempId = `follower-${Date.now()}`;
+            if (commentLogContainer.querySelector('p')) commentLogContainer.innerHTML = '';
+            const logItem = document.createElement('div');
+            logItem.id = tempId; logItem.className = 'comment-log-item follower-log-item';
+            logItem.innerHTML = `<span class="font-bold">ติดตาม:</span> ${followerText}`;
+            commentLogContainer.prepend(logItem);
+            audioQueue.push({ text: followerText, id: tempId, author: 'ติดตาม', profileImageUrl: 'https://placehold.co/40x40/10b981/white?text=F', publishedAt: new Date() });
+            processAudioQueue();
+        };
+
+        const initializeVoice = () => {
+            const setVoice = () => {
+                const voices = window.speechSynthesis.getVoices();
+                selectedVoice = voices.find(v => v.name === voiceSelect.value) || voices.find(v => v.lang.startsWith('th')) || voices[0];
+                if (selectedVoice) voiceSelect.value = selectedVoice.name;
+            };
+            if (speechSynthesis.getVoices().length) setVoice(); else speechSynthesis.onvoiceschanged = setVoice;
+        };
+        
+        const setupEventListeners = () => {
+            startBtn.addEventListener('click', startReading); stopBtn.addEventListener('click', stopReading);
+            testBtn.addEventListener('click', () => testVoice()); testFollowerBtn.addEventListener('click', testFollower);
+            addForbiddenWordBtn.addEventListener('click', addForbiddenWord);
+            forbiddenWordInput.addEventListener('keypress', (e) => e.key === 'Enter' && addForbiddenWord());
+            testCustomTextBtn.addEventListener('click', () => testTextInput.value && testVoice(testTextInput.value, 'TEST'));
+            testTextInput.addEventListener('keypress', (e) => e.key === 'Enter' && testTextInput.value && testVoice(testTextInput.value, 'TEST'));
+            
+            hamburgerBtn.addEventListener('click', () => navMenu.classList.add('active'));
+            closeNavBtn.addEventListener('click', () => navMenu.classList.remove('active'));
+            mainNavBtn.addEventListener('click', () => showPage('app')); 
+            settingsNavBtn.addEventListener('click', () => showPage('settings'));
+            themeNavBtn.addEventListener('click', () => showPage('theme'));
+            overlayNavBtn.addEventListener('click', () => showPage('overlay'));
+            backToAppBtnFromSettings.addEventListener('click', () => showPage('app'));
+            backToAppBtnFromTheme.addEventListener('click', () => showPage('app'));
+            backFromOverlayBtn.addEventListener('click', () => showPage('app'));
+
+            overlayDisplayNavBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const url = window.location.href.split('?')[0] + '?page=overlay';
+                const win = window.open(url, 'YouTubeTTSOverlay', 'width=800,height=600,scrollbars=no,toolbar=no,location=no,menubar=no');
+                if (!win) showMessage('กรุณาอนุญาต pop-up เพื่อเปิดหน้าต่างแสดงผลบนสตรีม', true);
+            });
+            
+            saveSettingsBtn.addEventListener('click', () => { saveAllSettings(); showMessage("บันทึกการตั้งค่า API เรียบร้อยแล้ว"); });
+            saveThemeBtn.addEventListener('click', async () => { 
+                await saveAllSettings();
+                showMessage("บันทึกธีมและโปรไฟล์เรียบร้อยแล้ว");
+            });
+            
+            const inputsToSave = [ apiKeyInput, videoIdInput, volumeInput, speedInput, voiceSelect, readUsernameCheckbox, followersOnlyCheckbox,
+                overlayFontSize, overlayTextColor, overlayUsernameColor, overlayBgColor, overlayBgOpacity, overlayMaxComments,
+                overlayCommentOrder, overlayPosition, overlayAnimation, overlayShowAvatar, overlayShowTimestamp, 
+                overlayPadding, overlayCommentDuration, overlayShowBackground, overlayShowPlatformLogo ];
+            inputsToSave.forEach(el => el.addEventListener('change', saveAllSettings));
+            [overlayFontSize, overlayBgOpacity, overlayPadding, appThemeColorInput].forEach(el => el.addEventListener('input', saveAllSettings));
+            overlayShowBackground.addEventListener('change', toggleBgControls);
+        };
+        
+        // --- Overlay Display Page Logic ---
+        const initializeOverlayDisplay = () => {
+            if (isOverlayListenerAttached) return; isOverlayListenerAttached = true;
+
+            const applyContainerPosition = (settings) => {
+                const pos = settings?.overlay?.position || 'bottom-left'; const area = overlayCommentArea;
+                area.style.top = area.style.bottom = area.style.left = area.style.right = 'auto';
+                if (pos.includes('bottom')) area.style.bottom = '20px'; if (pos.includes('top')) area.style.top = '20px';
+                if (pos.includes('left')) area.style.left = '20px'; if (pos.includes('right')) area.style.right = '20px';
+                area.style.alignItems = pos.includes('right') ? 'flex-end' : 'flex-start';
+            };
+
+            const displayOverlayComment = (data) => {
+                const { id, author, text, profileImageUrl, publishedAt, settings: receivedSettings } = data;
+                const s = receivedSettings.overlay;
+                const el = document.createElement('div');
+                el.id = `overlay-${id}`;
+                el.className = 'overlay-display-item';
+                
+                const bgColor = s.showBackground ? `rgba(${parseInt(s.bgColor.slice(1, 3), 16)}, ${parseInt(s.bgColor.slice(3, 5), 16)}, ${parseInt(s.bgColor.slice(5, 7), 16)}, ${s.bgOpacity})` : 'transparent';
+                const duration = s.commentDuration || 7;
+
+                el.style.fontSize = `${s.fontSize}px`;
+                el.style.padding = `${s.padding}px`;
+                el.style.color = s.textColor;
+                el.style.backgroundColor = bgColor;
+                if (!s.showBackground) el.style.boxShadow = 'none';
+                el.classList.add(s.animation);
+
+                let contentHTML = '';
+
+                if (s.showPlatformLogo) {
+                     contentHTML += `<svg class="platform-logo" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M27.427 3.123A3.52 3.52 0 0 0 24.965.662C22.784 0 14 0 14 0S5.216 0 3.035.662A3.52 3.52 0 0 0 .573 3.123C0 5.353 0 10 0 10s0 4.647.573 6.877a3.52 3.52 0 0 0 2.462 2.461C5.216 20 14 20 14 20s8.784 0 10.965-.662a3.52 3.52 0 0 0 2.462-2.461C28 14.647 28 10 28 10s0-4.647-.573-6.877ZM11.2 14.286V5.714L18.48 10 11.2 14.286Z" fill="#FF0000"/></svg>`;
+                }
+
+                if(s.showAvatar && profileImageUrl) contentHTML += `<img src="${profileImageUrl}" class="overlay-avatar ${s.avatarShape}">`;
+                contentHTML += `<div class="overlay-text-content">`;
+                if(s.showTimestamp) contentHTML += `<span class="overlay-timestamp">${new Date(publishedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>`;
+                contentHTML += `<div><span style="font-weight: bold; color: ${s.usernameColor};">${author}:</span> ${text}</div></div>`;
+                
+                contentHTML += `<div class="timer-bar-container"><div class="timer-bar-progress" style="background-color: ${s.usernameColor}; animation: shrinkWidth ${duration}s linear forwards;"></div></div>`;
+                el.innerHTML = contentHTML;
+                
+                const order = s.commentOrder, maxComments = parseInt(s.maxComments);
+                if (order === 'newest-top') {
+                    overlayCommentArea.prepend(el);
+                    if (overlayCommentArea.children.length > maxComments) overlayCommentArea.lastElementChild.remove();
+                } else {
+                    overlayCommentArea.appendChild(el);
+                    if (overlayCommentArea.children.length > maxComments) overlayCommentArea.firstElementChild.remove();
+                }
+
+                setTimeout(() => {
+                    el.classList.add('fade-out');
+                    setTimeout(() => el.remove(), 1000);
+                }, duration * 1000);
+            };
+
+            const initialSettings = JSON.parse(localStorage.getItem('youtubeTtsSettings-v8'));
+            if (initialSettings) applyContainerPosition(initialSettings);
+            
+            overlayChannel.onmessage = (event) => {
+                const { type, ...data } = event.data;
+                if (type === 'new_comment') {
+                    applyContainerPosition(data.settings);
+                    displayOverlayComment(data);
+                }
+            };
+        };
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const pageParam = new URLSearchParams(window.location.search).get('page');
+            if (pageParam === 'overlay') {
+                document.getElementById('main-container').style.display = 'none';
+                overlayDisplayPage.style.display = 'block';
+                overlayDisplayPage.classList.add('active');
+                initializeOverlayDisplay();
+            } else {
+                overlayDisplayPage.style.display = 'none';
+                setupEventListeners();
+                initializeVoice();
+                loadAllSettings();
+            }
+        });
+    </script>
+</body>
+</html>
